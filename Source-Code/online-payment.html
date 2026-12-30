@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Payment</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .bill-summary {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: #4b5563;
+      padding: 0.25rem 0;
+    }
+
+    .bill-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .method-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .method-btn {
+      padding: 0.6rem 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .method-btn.active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: #374151;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input.invalid,
+    select.invalid {
+      border-color: #dc2626;
+    }
+
+    .error-msg {
+      display: block;
+      min-height: 1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .secure-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 0.85rem;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      line-height: 1.45;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <h1>Online Payment</h1>
+      <p class="subtitle">Choose a secure payment method to pay your service bill.</p>
+
+      <div class="bill-summary" id="billSummary"></div>
+
+      <div class="method-tabs" role="tablist" aria-label="Payment method">
+        <button type="button" class="method-btn active" data-method="card">Card</button>
+        <button type="button" class="method-btn" data-method="upi">UPI</button>
+        <button type="button" class="method-btn" data-method="netbanking">Net Banking</button>
+      </div>
+
+      <form id="paymentForm" novalidate>
+        <div class="panel active" id="panel-card">
+          <div class="form-group">
+            <label for="cardName">Cardholder Name</label>
+            <input type="text" id="cardName" placeholder="Jane Doe" autocomplete="cc-name" />
+            <span class="error-msg" id="cardNameError"></span>
+          </div>
+          <div class="form-group">
+            <label for="cardNumber">Card Number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" />
+            <span class="error-msg" id="cardNumberError"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cardExpiry">Expiry (MM/YY)</label>
+              <input type="text" id="cardExpiry" placeholder="08/28" maxlength="5" autocomplete="cc-exp" />
+              <span class="error-msg" id="cardExpiryError"></span>
+            </div>
+            <div class="form-group">
+              <label for="cardCvv">CVV</label>
+              <input type="password" id="cardCvv" placeholder="123" maxlength="4" autocomplete="cc-csc" />
+              <span class="error-msg" id="cardCvvError"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-upi">
+          <div class="form-group">
+            <label for="upiId">UPI ID</label>
+            <input type="text" id="upiId" placeholder="name@bank" />
+            <span class="error-msg" id="upiIdError"></span>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-netbanking">
+          <div class="form-group">
+            <label for="bankName">Select Bank</label>
+            <select id="bankName">
+              <option value="">Choose your bank</option>
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Axis Bank">Axis Bank</option>
+              <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+            </select>
+            <span class="error-msg" id="bankNameError"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="payBtn">Pay Now</button>
+      </form>
+
+      <p class="secure-note">Demo checkout only — no real card is charged. Connect a PCI-DSS gateway (e.g., Stripe/Razorpay) for production.</p>
+
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="notifications.html">Notifications</a> ·
+      <a href="live-tracking.html">Live Tracking</a> ·
+      <a href="repair-approval.html">Repair Approvals</a> ·
+      <a href="booking-confirmation.html">Confirmation</a> ·
+      <a href="service-booking.html">Book Service</a>
+    </nav>
+  </div>
+
+  <script>
+    function getBooking() {
+      try {
+        const latest = JSON.parse(localStorage.getItem("latest_booking"));
+        if (latest) return latest;
+      } catch {
+        // Fallback below.
+      }
+      return {
+        id: "BK-482910",
+        garage: "QuickFix Auto Care",
+        serviceType: "General Servicing",
+        estimatedCost: "$148.50",
+      };
+    }
+
+    const booking = getBooking();
+    const amount = booking.estimatedCost || "$148.50";
+
+    document.getElementById("billSummary").innerHTML = `
+      <div class="bill-row"><span>Booking ID</span><span>${booking.id || "BK-482910"}</span></div>
+      <div class="bill-row"><span>Garage</span><span>${booking.garage}</span></div>
+      <div class="bill-row"><span>Service</span><span>${booking.serviceType}</span></div>
+      <div class="bill-total"><span>Amount Due</span><span>${amount}</span></div>
+    `;
+
+    const payBtn = document.getElementById("payBtn");
+    payBtn.textContent = `Pay ${amount}`;
+
+    let activeMethod = "card";
+    const statusBanner = document.getElementById("statusBanner");
+
+    document.querySelectorAll(".method-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeMethod = btn.dataset.method;
+        document.querySelectorAll(".method-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(`panel-${activeMethod}`).classList.add("active");
+        statusBanner.classList.remove("visible");
+      });
+    });
+
+    const cardNumberEl = document.getElementById("cardNumber");
+    cardNumberEl.addEventListener("input", () => {
+      const digits = cardNumberEl.value.replace(/\D/g, "").slice(0, 16);
+      cardNumberEl.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    const cardExpiryEl = document.getElementById("cardExpiry");
+    cardExpiryEl.addEventListener("input", () => {
+      const digits = cardExpiryEl.value.replace(/\D/g, "").slice(0, 4);
+      cardExpiryEl.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    });
+
+    function setError(id, msg) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(`${id}Error`);
+      err.textContent = msg;
+      el.classList.toggle("invalid", Boolean(msg));
+      el.setAttribute("aria-invalid", Boolean(msg));
+      return !msg;
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      statusBanner.classList.remove("visible");
+
+      let valid = false;
+      let methodLabel = "";
+
+      if (activeMethod === "card") {
+        const name = document.getElementById("cardName").value.trim();
+        const digits = cardNumberEl.value.replace(/\D/g, "");
+        const expiry = cardExpiryEl.value.trim();
+        const cvv = document.getElementById("cardCvv").value.trim();
+        valid = [
+          setError("cardName", name ? "" : "Enter the cardholder name."),
+          setError("cardNumber", digits.length === 16 ? "" : "Enter a valid 16-digit card number."),
+          setError("cardExpiry", /^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry) ? "" : "Use MM/YY format."),
+          setError("cardCvv", /^\d{3,4}$/.test(cvv) ? "" : "Enter a 3 or 4 digit CVV."),
+        ].every(Boolean);
+        methodLabel = "Card";
+      } else if (activeMethod === "upi") {
+        const upi = document.getElementById("upiId").value.trim();
+        valid = setError("upiId", /^[\w.-]+@[\w.-]+$/.test(upi) ? "" : "Enter a valid UPI ID (e.g., name@bank).");
+        methodLabel = "UPI";
+      } else {
+        const bank = document.getElementById("bankName").value;
+        valid = setError("bankName", bank ? "" : "Please select your bank.");
+        methodLabel = bank;
+      }
+
+      if (!valid) return;
+
+      const txnId = `TXN-${Math.floor(10000000 + Math.random() * 90000000)}`;
+      statusBanner.innerHTML = `<strong>Payment Successful!</strong><br />Paid ${amount} via ${methodLabel}. Transaction ID: <strong>${txnId}</strong>.`;
+      statusBanner.classList.add("visible");
+      event.target.reset();
+    });
+  </script>
+</body>
+</html>

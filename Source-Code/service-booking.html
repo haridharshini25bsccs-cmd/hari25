@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Booking</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.125rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: #374151;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input.invalid,
+    select.invalid {
+      border-color: #dc2626;
+    }
+
+    .error-msg {
+      display: block;
+      min-height: 1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .estimate-box {
+      display: none;
+      margin: 1rem 0 0.75rem;
+      padding: 1rem;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+    }
+
+    .estimate-box.visible {
+      display: block;
+    }
+
+    .estimate-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      margin-bottom: 0.6rem;
+    }
+
+    .estimate-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #374151;
+      padding: 0.25rem 0;
+    }
+
+    .estimate-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .booking-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .booking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      gap: 0.75rem;
+    }
+
+    .booking-info {
+      font-size: 0.9rem;
+    }
+
+    .booking-info strong {
+      display: block;
+      color: #111827;
+    }
+
+    .booking-meta {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 0.15rem;
+    }
+
+    .cancel-btn {
+      background: none;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .cancel-btn:hover {
+      background-color: #fef2f2;
+    }
+
+    .empty-state {
+      font-size: 0.875rem;
+      color: #6b7280;
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <h1>Book a Service</h1>
+      <p class="subtitle">Schedule your vehicle service at a garage near you.</p>
+
+      <form id="bookingForm" novalidate>
+        <div class="form-group">
+          <label for="garage">Garage</label>
+          <select id="garage" name="garage" required>
+            <option value="">Select a garage</option>
+            <option value="QuickFix Auto Care">QuickFix Auto Care</option>
+            <option value="Metro Wheel & Tire">Metro Wheel & Tire</option>
+            <option value="GreenVolt EV Service">GreenVolt EV Service</option>
+            <option value="Highway Express Garage">Highway Express Garage</option>
+            <option value="Cityline Motors Workshop">Cityline Motors Workshop</option>
+          </select>
+          <span class="error-msg" id="garageError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="serviceType">Service Type</label>
+          <select id="serviceType" name="serviceType" required>
+            <option value="">Select a service</option>
+            <option value="Oil Change">Oil Change</option>
+            <option value="Engine Repair">Engine Repair</option>
+            <option value="Tyre Replacement">Tyre Replacement</option>
+            <option value="General Servicing">General Servicing</option>
+            <option value="Brake Inspection & Repair">Brake Inspection & Repair</option>
+            <option value="Battery Replacement">Battery Replacement</option>
+            <option value="AC Service & Gas Refill">AC Service & Gas Refill</option>
+            <option value="Wheel Alignment & Balancing">Wheel Alignment & Balancing</option>
+          </select>
+          <span class="error-msg" id="serviceTypeError"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Preferred Date</label>
+            <input type="date" id="date" name="date" required />
+            <span class="error-msg" id="dateError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="time">Preferred Time</label>
+            <select id="time" name="time" required>
+              <option value="">Select a time</option>
+              <option value="09:00 AM">09:00 AM</option>
+              <option value="10:30 AM">10:30 AM</option>
+              <option value="12:00 PM">12:00 PM</option>
+              <option value="02:00 PM">02:00 PM</option>
+              <option value="03:30 PM">03:30 PM</option>
+              <option value="05:00 PM">05:00 PM</option>
+            </select>
+            <span class="error-msg" id="timeError"></span>
+          </div>
+        </div>
+
+        <div class="estimate-box" id="estimateBox" aria-live="polite">
+          <div class="estimate-title">Estimated Repair Cost</div>
+          <div class="estimate-row">
+            <span id="estimateServiceLabel">Base Service Cost</span>
+            <span id="estimateBase">$0.00</span>
+          </div>
+          <div class="estimate-row">
+            <span>Parts &amp; Labor Fee</span>
+            <span id="estimateLabor">$0.00</span>
+          </div>
+          <div class="estimate-row">
+            <span>Estimated Tax (10%)</span>
+            <span id="estimateTax">$0.00</span>
+          </div>
+          <div class="estimate-total">
+            <span>Estimated Total</span>
+            <span id="estimateTotal">$0.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Confirm Booking</button>
+      </form>
+
+      <div
+        class="status-banner"
+        id="statusBanner"
+        role="status"
+        aria-live="polite"
+      ></div>
+    </main>
+
+    <section class="card" aria-label="Upcoming bookings">
+      <h2>My Bookings</h2>
+      <ul class="booking-list" id="bookingList"></ul>
+      <p class="empty-state" id="emptyState">No bookings scheduled yet.</p>
+    </section>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="service-selection.html">Services</a> ·
+      <a href="garage-details.html">Garage Details</a> ·
+      <a href="garage-comparison.html">Compare Garages</a> ·
+      <a href="nearby-garages.html">Nearby Garages</a> ·
+      <a href="vehicle-registration.html">My Vehicles</a>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "service_bookings";
+    const form = document.getElementById("bookingForm");
+    const statusBanner = document.getElementById("statusBanner");
+    const bookingList = document.getElementById("bookingList");
+    const emptyState = document.getElementById("emptyState");
+    const dateInput = document.getElementById("date");
+
+    // Prevent booking dates in the past.
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today;
+
+    const serviceBasePrices = {
+      "Oil Change": 45,
+      "Engine Repair": 220,
+      "Tyre Replacement": 95,
+      "General Servicing": 110,
+      "Brake Inspection & Repair": 120,
+      "Battery Replacement": 110,
+      "AC Service & Gas Refill": 75,
+      "Wheel Alignment & Balancing": 55,
+    };
+
+    const garageLaborFees = {
+      "QuickFix Auto Care": 20,
+      "Metro Wheel & Tire": 15,
+      "GreenVolt EV Service": 35,
+      "Highway Express Garage": 10,
+      "Cityline Motors Workshop": 25,
+    };
+
+    const estimateBox = document.getElementById("estimateBox");
+    const estimateServiceLabel = document.getElementById("estimateServiceLabel");
+    const estimateBase = document.getElementById("estimateBase");
+    const estimateLabor = document.getElementById("estimateLabor");
+    const estimateTax = document.getElementById("estimateTax");
+    const estimateTotal = document.getElementById("estimateTotal");
+
+    function calculateEstimate() {
+      const garage = fields.garage.input.value;
+      const serviceType = fields.serviceType.input.value;
+      if (!serviceType) {
+        estimateBox.classList.remove("visible");
+        return null;
+      }
+
+      const base = serviceBasePrices[serviceType] || 0;
+      const labor = garage ? garageLaborFees[garage] || 0 : 0;
+      const subtotal = base + labor;
+      const tax = subtotal * 0.1;
+      const total = subtotal + tax;
+
+      estimateServiceLabel.textContent = `${serviceType} (Base)`;
+      estimateBase.textContent = `$${base.toFixed(2)}`;
+      estimateLabor.textContent = `$${labor.toFixed(2)}`;
+      estimateTax.textContent = `$${tax.toFixed(2)}`;
+      estimateTotal.textContent = `$${total.toFixed(2)}`;
+      estimateBox.classList.add("visible");
+
+      return total;
+    }
+
+    const fields = {
+      garage: {
+        input: document.getElementById("garage"),
+        error: document.getElementById("garageError"),
+        message: "Please select a garage.",
+      },
+      serviceType: {
+        input: document.getElementById("serviceType"),
+        error: document.getElementById("serviceTypeError"),
+        message: "Please select a service type.",
+      },
+      date: {
+        input: dateInput,
+        error: document.getElementById("dateError"),
+        message: "Please choose a preferred date.",
+      },
+      time: {
+        input: document.getElementById("time"),
+        error: document.getElementById("timeError"),
+        message: "Please select a preferred time.",
+      },
+    };
+
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBookings(bookings) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function renderBookings() {
+      const bookings = loadBookings();
+      bookingList.innerHTML = "";
+      emptyState.style.display = bookings.length === 0 ? "block" : "none";
+
+      bookings.forEach((b, index) => {
+        const li = document.createElement("li");
+        li.className = "booking-item";
+
+        const info = document.createElement("div");
+        info.className = "booking-info";
+
+        const title = document.createElement("strong");
+        title.textContent = `${b.serviceType} — ${b.garage}`;
+
+        const meta = document.createElement("div");
+        meta.className = "booking-meta";
+        meta.textContent = `${b.date} at ${b.time}`;
+
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "cancel-btn";
+        cancelBtn.textContent = "Cancel";
+        cancelBtn.addEventListener("click", () => {
+          const updated = loadBookings().filter((_, i) => i !== index);
+          saveBookings(updated);
+          renderBookings();
+        });
+
+        li.appendChild(info);
+        li.appendChild(cancelBtn);
+        bookingList.appendChild(li);
+      });
+    }
+
+    function validateField(key) {
+      const field = fields[key];
+      const isEmpty = !field.input.value;
+      const isPastDate = key === "date" && field.input.value && field.input.value < today;
+      const errorText = isEmpty
+        ? field.message
+        : isPastDate
+        ? "Please choose today or a future date."
+        : "";
+
+      field.error.textContent = errorText;
+      field.input.classList.toggle("invalid", Boolean(errorText));
+      field.input.setAttribute("aria-invalid", Boolean(errorText));
+      return !errorText;
+    }
+
+    Object.keys(fields).forEach((key) => {
+      fields[key].input.addEventListener("change", () => {
+        if (fields[key].input.classList.contains("invalid")) {
+          validateField(key);
+        }
+        if (key === "garage" || key === "serviceType") {
+          calculateEstimate();
+        }
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      statusBanner.classList.remove("visible");
+
+      const allValid = Object.keys(fields).map(validateField).every(Boolean);
+      if (!allValid) return;
+
+      const estimatedCost = calculateEstimate();
+
+      const booking = {
+        id: `BK-${Math.floor(100000 + Math.random() * 900000)}`,
+        garage: fields.garage.input.value,
+        serviceType: fields.serviceType.input.value,
+        date: fields.date.input.value,
+        time: fields.time.input.value,
+        estimatedCost: estimatedCost !== null ? `$${estimatedCost.toFixed(2)}` : null,
+      };
+
+      const bookings = loadBookings();
+      bookings.push(booking);
+      saveBookings(bookings);
+      localStorage.setItem("latest_booking", JSON.stringify(booking));
+
+      window.location.href = "booking-confirmation.html";
+    });
+
+    renderBookings();
+  </script>
+</body>
+</html>

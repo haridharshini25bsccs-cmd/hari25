@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Notifications</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.375rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .unread-count {
+      padding: 0.2rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 1.25rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tab-btn {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.825rem;
+      font-weight: 500;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .mark-all-btn {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mark-all-btn:hover {
+      text-decoration: underline;
+    }
+
+    .trigger-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .trigger-btn {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .trigger-btn:hover {
+      background-color: #e5e7eb;
+    }
+
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .notif-item {
+      background-color: #ffffff;
+      padding: 1.15rem 1.25rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      border-left: 4px solid #d1d5db;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .notif-item.unread {
+      border-left-color: #2563eb;
+      background-color: #f8fafc;
+    }
+
+    .notif-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .badge-booking {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .badge-repair {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .badge-delivery {
+      background-color: #eff6ff;
+      color: #1e40af;
+    }
+
+    .notif-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .notif-msg {
+      font-size: 0.875rem;
+      color: #4b5563;
+      margin-top: 0.2rem;
+    }
+
+    .notif-time {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 0.35rem;
+    }
+
+    .read-btn {
+      background: none;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .read-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      padding: 1.5rem;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-top">
+        <h1>Notifications</h1>
+        <span class="unread-count" id="unreadCount">0 unread</span>
+      </div>
+      <p class="subtitle">Stay updated on booking confirmations, repair progress, and vehicle delivery.</p>
+
+      <div class="toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter notifications">
+          <button type="button" class="tab-btn active" data-filter="all">All</button>
+          <button type="button" class="tab-btn" data-filter="unread">Unread</button>
+          <button type="button" class="tab-btn" data-filter="booking">Booking</button>
+          <button type="button" class="tab-btn" data-filter="repair">Repair</button>
+          <button type="button" class="tab-btn" data-filter="delivery">Delivery</button>
+        </div>
+        <button type="button" class="mark-all-btn" id="markAllBtn">Mark all as read</button>
+      </div>
+
+      <div class="trigger-row" aria-label="Send sample notification">
+        <button type="button" class="trigger-btn" data-send="booking">+ Send Booking Alert</button>
+        <button type="button" class="trigger-btn" data-send="repair">+ Send Repair Update</button>
+        <button type="button" class="trigger-btn" data-send="delivery">+ Send Delivery Alert</button>
+      </div>
+    </header>
+
+    <main class="notif-list" id="notifList" aria-live="polite"></main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="live-tracking.html">Live Tracking</a> ·
+      <a href="repair-approval.html">Repair Approvals</a> ·
+      <a href="service-booking.html">Book Service</a> ·
+      <a href="booking-confirmation.html">Confirmation</a> ·
+      <a href="pickup-dropoff.html">Pickup &amp; Drop-off</a>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "customer_notifications";
+
+    const defaultNotifications = [
+      {
+        id: 1,
+        type: "booking",
+        label: "Booking Confirmed",
+        title: "Service Booking #BK-482910 Confirmed",
+        message: "Your General Servicing appointment at QuickFix Auto Care is scheduled for 10:30 AM.",
+        time: "Today, 09:00 AM",
+        read: false,
+      },
+      {
+        id: 2,
+        type: "repair",
+        label: "Repair Update",
+        title: "Your Vehicle Is Now Under Repair",
+        message: "Technicians have started the inspection and oil replacement. Estimated completion: 2.5 hrs.",
+        time: "Today, 10:25 AM",
+        read: false,
+      },
+      {
+        id: 3,
+        type: "delivery",
+        label: "Vehicle Delivery",
+        title: "Ready for Delivery Soon",
+        message: "Once quality checks finish, your driver will confirm your drop-off ETA.",
+        time: "Today, 11:40 AM",
+        read: true,
+      },
+    ];
+
+    const templates = {
+      booking: {
+        type: "booking",
+        label: "Booking Confirmed",
+        title: "New Service Booking Confirmed",
+        message: "Your service slot has been reserved. Check your confirmation receipt for details.",
+      },
+      repair: {
+        type: "repair",
+        label: "Repair Update",
+        title: "Repair Progress Update",
+        message: "Mechanic completed brake inspection and updated your service timeline.",
+      },
+      delivery: {
+        type: "delivery",
+        label: "Vehicle Delivery",
+        title: "Vehicle Ready for Delivery",
+        message: "Your vehicle has passed quality check and is ready for delivery.",
+      },
+    };
+
+    let activeFilter = "all";
+
+    function loadNotifications() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch {
+        // Fallback to defaults.
+      }
+      return JSON.parse(JSON.stringify(defaultNotifications));
+    }
+
+    function saveNotifications(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatNow() {
+      return `Just now · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    const notifList = document.getElementById("notifList");
+    const unreadCount = document.getElementById("unreadCount");
+    const markAllBtn = document.getElementById("markAllBtn");
+
+    function render() {
+      const items = loadNotifications();
+      const unread = items.filter((n) => !n.read).length;
+      unreadCount.textContent = `${unread} unread`;
+
+      const filtered = items.filter((n) => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "unread") return !n.read;
+        return n.type === activeFilter;
+      });
+
+      notifList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No notifications in this view.";
+        notifList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((n) => {
+        const card = document.createElement("article");
+        card.className = `notif-item${n.read ? "" : " unread"}`;
+
+        const badgeClass =
+          n.type === "booking"
+            ? "badge-booking"
+            : n.type === "repair"
+            ? "badge-repair"
+            : "badge-delivery";
+
+        card.innerHTML = `
+          <div>
+            <span class="notif-badge ${badgeClass}">${n.label}</span>
+            <h2 class="notif-title">${n.title}</h2>
+            <p class="notif-msg">${n.message}</p>
+            <p class="notif-time">${n.time}</p>
+          </div>
+        `;
+
+        if (!n.read) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "read-btn";
+          btn.textContent = "Mark read";
+          btn.addEventListener("click", () => {
+            const updated = loadNotifications().map((item) =>
+              item.id === n.id ? { ...item, read: true } : item
+            );
+            saveNotifications(updated);
+            render();
+          });
+          card.appendChild(btn);
+        }
+
+        notifList.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    markAllBtn.addEventListener("click", () => {
+      const updated = loadNotifications().map((item) => ({ ...item, read: true }));
+      saveNotifications(updated);
+      render();
+    });
+
+    document.querySelectorAll("[data-send]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tpl = templates[btn.dataset.send];
+        const items = loadNotifications();
+        items.unshift({
+          id: Date.now(),
+          ...tpl,
+          time: formatNow(),
+          read: false,
+        });
+        saveNotifications(items);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

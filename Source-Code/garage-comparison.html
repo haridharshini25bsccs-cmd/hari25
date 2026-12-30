@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garage Comparison</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #374151;
+      background-color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip input {
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: #374151;
+    }
+
+    select {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.875rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #111827;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th,
+    td {
+      padding: 0.85rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      background-color: #f9fafb;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .garage-name {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .garage-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: #6b7280;
+      font-weight: 400;
+      margin-top: 0.15rem;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-left: 0.4rem;
+      padding: 0.12rem 0.45rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    .badge-green {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .badge-blue {
+      background-color: #eff6ff;
+      color: #1e40af;
+    }
+
+    .badge-amber {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-open {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .status-closed {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      padding: 1.5rem 0;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Compare Garages</h1>
+      <p class="subtitle">Select garages below to compare service cost, ratings, and repair time side by side.</p>
+
+      <div class="controls">
+        <div class="selector-group" id="garageSelectors" aria-label="Select garages to compare"></div>
+
+        <div class="sort-wrap">
+          <label for="sortBy">Sort by</label>
+          <select id="sortBy">
+            <option value="cost">Service Cost (Lowest)</option>
+            <option value="rating">Customer Rating (Highest)</option>
+            <option value="repairTime">Repair Time (Fastest)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Garage</th>
+              <th>Service Cost</th>
+              <th>Rating</th>
+              <th>Repair Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="emptyState" style="display: none;">
+        Select at least one garage above to view the comparison.
+      </p>
+    </header>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="nearby-garages.html">Nearby Garages</a> ·
+      <a href="vehicle-registration.html">My Vehicles</a> ·
+      <a href="login.html">Sign In</a> ·
+      <a href="register.html">Create Account</a>
+    </nav>
+  </div>
+
+  <script>
+    const garages = [
+      {
+        id: "quickfix",
+        name: "QuickFix Auto Care",
+        address: "12 Main Street, Downtown",
+        cost: 120,
+        rating: 4.7,
+        reviews: 214,
+        repairTime: 2.5,
+        distance: 1.1,
+        open: true,
+      },
+      {
+        id: "metro",
+        name: "Metro Wheel & Tire",
+        address: "88 Oak Avenue",
+        cost: 95,
+        rating: 4.5,
+        reviews: 168,
+        repairTime: 3.5,
+        distance: 2.1,
+        open: true,
+      },
+      {
+        id: "greenvolt",
+        name: "GreenVolt EV Service",
+        address: "240 Innovation Park Rd",
+        cost: 150,
+        rating: 4.9,
+        reviews: 132,
+        repairTime: 2.0,
+        distance: 3.4,
+        open: true,
+      },
+      {
+        id: "highway",
+        name: "Highway Express Garage",
+        address: "510 Ring Road",
+        cost: 85,
+        rating: 4.2,
+        reviews: 94,
+        repairTime: 4.5,
+        distance: 5.7,
+        open: false,
+      },
+      {
+        id: "cityline",
+        name: "Cityline Motors Workshop",
+        address: "7 Park Lane",
+        cost: 110,
+        rating: 4.6,
+        reviews: 185,
+        repairTime: 3.0,
+        distance: 1.1,
+        open: true,
+      },
+    ];
+
+    const selectedIds = new Set(["quickfix", "metro", "greenvolt"]);
+    const selectorsEl = document.getElementById("garageSelectors");
+    const sortByEl = document.getElementById("sortBy");
+    const bodyEl = document.getElementById("comparisonBody");
+    const tableWrap = document.getElementById("tableWrap");
+    const emptyState = document.getElementById("emptyState");
+
+    function renderSelectors() {
+      selectorsEl.innerHTML = "";
+      garages.forEach((g) => {
+        const label = document.createElement("label");
+        label.className = "chip";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedIds.has(g.id);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedIds.add(g.id);
+          } else {
+            selectedIds.delete(g.id);
+          }
+          renderTable();
+        });
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(g.name));
+        selectorsEl.appendChild(label);
+      });
+    }
+
+    function renderTable() {
+      const sortKey = sortByEl.value;
+      const items = garages
+        .filter((g) => selectedIds.has(g.id))
+        .sort((a, b) => {
+          if (sortKey === "rating") return b.rating - a.rating;
+          return a[sortKey] - b[sortKey];
+        });
+
+      bodyEl.innerHTML = "";
+
+      if (items.length === 0) {
+        tableWrap.style.display = "none";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      tableWrap.style.display = "block";
+      emptyState.style.display = "none";
+
+      const minCost = Math.min(...items.map((g) => g.cost));
+      const maxRating = Math.max(...items.map((g) => g.rating));
+      const minTime = Math.min(...items.map((g) => g.repairTime));
+
+      items.forEach((g) => {
+        const tr = document.createElement("tr");
+
+        const nameTd = document.createElement("td");
+        nameTd.innerHTML = `<span class="garage-name">${g.name}</span><span class="garage-sub">${g.address} · ${g.distance.toFixed(1)} km</span>`;
+
+        const costTd = document.createElement("td");
+        costTd.textContent = `$${g.cost}`;
+        if (items.length > 1 && g.cost === minCost) {
+          costTd.innerHTML += `<span class="badge badge-green">Best Price</span>`;
+        }
+
+        const ratingTd = document.createElement("td");
+        ratingTd.textContent = `★ ${g.rating.toFixed(1)} (${g.reviews})`;
+        if (items.length > 1 && g.rating === maxRating) {
+          ratingTd.innerHTML += `<span class="badge badge-blue">Top Rated</span>`;
+        }
+
+        const timeTd = document.createElement("td");
+        timeTd.textContent = `${g.repairTime} hrs`;
+        if (items.length > 1 && g.repairTime === minTime) {
+          timeTd.innerHTML += `<span class="badge badge-amber">Fastest</span>`;
+        }
+
+        const statusTd = document.createElement("td");
+        statusTd.innerHTML = g.open
+          ? `<span class="status-open">Open</span>`
+          : `<span class="status-closed">Closed</span>`;
+
+        tr.appendChild(nameTd);
+        tr.appendChild(costTd);
+        tr.appendChild(ratingTd);
+        tr.appendChild(timeTd);
+        tr.appendChild(statusTd);
+        bodyEl.appendChild(tr);
+      });
+    }
+
+    sortByEl.addEventListener("change", renderTable);
+
+    renderSelectors();
+    renderTable();
+  </script>
+</body>
+</html>

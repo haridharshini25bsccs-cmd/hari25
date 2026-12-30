@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.125rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: #374151;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input.invalid {
+      border-color: #dc2626;
+    }
+
+    input.invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 4rem;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .error-msg {
+      display: block;
+      min-height: 1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      font-weight: 400;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .remember-label input {
+      width: auto;
+      cursor: pointer;
+    }
+
+    .link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    .submit-btn:disabled {
+      background-color: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .status-banner.success {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.error {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .status-banner.info {
+      background-color: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .footer-text {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Sign in to access your account.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="jane@example.com"
+          autocomplete="email"
+          required
+        />
+        <span class="error-msg" id="emailError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePassword"
+            aria-label="Show password"
+          >
+            Show
+          </button>
+        </div>
+        <span class="error-msg" id="passwordError"></span>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-label" for="remember">
+          <input type="checkbox" id="remember" name="remember" />
+          Remember me
+        </label>
+        <a href="#forgot" class="link" id="forgotLink">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Sign In</button>
+    </form>
+
+    <div
+      class="status-banner"
+      id="statusBanner"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <p class="footer-text">
+      Don't have an account? <a href="register.html" class="link">Create one</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const statusBanner = document.getElementById("statusBanner");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+    const submitBtn = document.getElementById("submitBtn");
+    const forgotLink = document.getElementById("forgotLink");
+
+    const fields = {
+      email: {
+        input: document.getElementById("email"),
+        error: document.getElementById("emailError"),
+        validate(value) {
+          if (!value.trim()) return "Please enter your email address.";
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailPattern.test(value.trim())) return "Please enter a valid email address.";
+          return "";
+        },
+      },
+      password: {
+        input: passwordInput,
+        error: document.getElementById("passwordError"),
+        validate(value) {
+          if (!value) return "Please enter your password.";
+          return "";
+        },
+      },
+    };
+
+    function showBanner(message, type) {
+      statusBanner.textContent = message;
+      statusBanner.className = `status-banner visible ${type}`;
+    }
+
+    function clearBanner() {
+      statusBanner.textContent = "";
+      statusBanner.className = "status-banner";
+    }
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "Hide" : "Show";
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+
+    forgotLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      showBanner("Password reset requires a backend service. Contact support or connect an auth API.", "info");
+    });
+
+    function validateField(key) {
+      const field = fields[key];
+      const message = field.validate(field.input.value);
+      field.error.textContent = message;
+      field.input.classList.toggle("invalid", Boolean(message));
+      field.input.setAttribute("aria-invalid", Boolean(message));
+      return !message;
+    }
+
+    Object.keys(fields).forEach((key) => {
+      fields[key].input.addEventListener("input", () => {
+        if (fields[key].input.classList.contains("invalid")) {
+          validateField(key);
+        }
+      });
+    });
+
+    let failedAttempts = 0;
+    const maxAttempts = 5;
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearBanner();
+
+      const allValid = Object.keys(fields).map(validateField).every(Boolean);
+      if (!allValid) {
+        failedAttempts += 1;
+        if (failedAttempts >= maxAttempts) {
+          submitBtn.disabled = true;
+          showBanner("Too many attempts. Please wait 30 seconds before trying again.", "error");
+          setTimeout(() => {
+            failedAttempts = 0;
+            submitBtn.disabled = false;
+            clearBanner();
+          }, 30000);
+        }
+        return;
+      }
+
+      failedAttempts = 0;
+      const email = fields.email.input.value.trim();
+
+      // Demo only: replace with a real HTTPS POST request to your backend auth endpoint.
+      showBanner(`Signed in successfully as ${email}. (Demo mode — no backend connected.)`, "success");
+      form.reset();
+      passwordInput.type = "password";
+      togglePasswordBtn.textContent = "Show";
+      togglePasswordBtn.setAttribute("aria-label", "Show password");
+    });
+  </script>
+</body>
+</html>

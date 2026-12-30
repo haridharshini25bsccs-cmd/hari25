@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Invoice</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .invoice-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .invoice-meta {
+      text-align: right;
+      font-size: 0.875rem;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .paid-badge {
+      display: inline-block;
+      margin-top: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 999px;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin: 1.25rem 0;
+      padding: 1rem;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .party-grid strong.label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      margin-bottom: 0.25rem;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #111827;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 0.6rem 0.4rem;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      background-color: #f9fafb;
+    }
+
+    th.num,
+    td.num {
+      text-align: right;
+    }
+
+    .totals-box {
+      margin-top: 1.5rem;
+      margin-left: auto;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.925rem;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      color: #374151;
+    }
+
+    .grand-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 0.4rem;
+      padding-top: 0.6rem;
+      border-top: 2px solid #111827;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.7rem 1rem;
+      font-size: 0.925rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e5e7eb;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .actions,
+      .footer-nav {
+        display: none;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #e5e7eb;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card" id="invoiceCard">
+      <div class="invoice-header">
+        <div>
+          <h1>Service Invoice</h1>
+          <span class="paid-badge">Paid</span>
+        </div>
+        <div class="invoice-meta" id="invoiceMeta"></div>
+      </div>
+
+      <div class="party-grid" id="partyGrid"></div>
+
+      <h2 class="section-title">Spare Parts</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Part Description</th>
+            <th class="num">Qty</th>
+            <th class="num">Unit Price</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="partsBody"></tbody>
+      </table>
+
+      <h2 class="section-title">Labour Charges</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Service Task</th>
+            <th class="num">Hours</th>
+            <th class="num">Rate / Hr</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="labourBody"></tbody>
+      </table>
+
+      <div class="totals-box" id="totalsBox"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        <a href="online-payment.html" class="btn btn-secondary">Go to Payment</a>
+      </div>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="online-payment.html">Payment</a> ·
+      <a href="notifications.html">Notifications</a> ·
+      <a href="live-tracking.html">Live Tracking</a> ·
+      <a href="repair-approval.html">Repair Approvals</a> ·
+      <a href="service-booking.html">Book Service</a>
+    </nav>
+  </div>
+
+  <script>
+    function getLatestBooking() {
+      try {
+        return JSON.parse(localStorage.getItem("latest_booking"));
+      } catch {
+        return null;
+      }
+    }
+
+    const booking = getLatestBooking() || {
+      id: "BK-482910",
+      garage: "QuickFix Auto Care",
+      serviceType: "General Servicing",
+      date: new Date().toISOString().split("T")[0],
+    };
+
+    const spareParts = [
+      { name: "Synthetic Engine Oil (4L)", qty: 1, price: 38.0 },
+      { name: "Oil Filter", qty: 1, price: 14.0 },
+      { name: "Air Filter", qty: 1, price: 18.0 },
+      { name: "Front Brake Pad Set", qty: 1, price: 55.0 },
+    ];
+
+    const labourCharges = [
+      { task: "General Service & Multi-Point Inspection", hours: 1.5, rate: 40.0 },
+      { task: "Brake Pad Replacement & Fluid Bleed", hours: 1.0, rate: 45.0 },
+    ];
+
+    document.getElementById("invoiceMeta").innerHTML = `
+      <div><strong>Invoice #:</strong> INV-${(booking.id || "482910").replace("BK-", "")}</div>
+      <div><strong>Booking ID:</strong> ${booking.id || "BK-482910"}</div>
+      <div><strong>Date:</strong> ${booking.date || new Date().toISOString().split("T")[0]}</div>
+    `;
+
+    document.getElementById("partyGrid").innerHTML = `
+      <div>
+        <strong class="label">Service Center</strong>
+        <div><strong>${booking.garage}</strong></div>
+        <div>12 Main Street, Downtown</div>
+        <div>+91 22 5550 1010</div>
+      </div>
+      <div>
+        <strong class="label">Billed To</strong>
+        <div><strong>Customer</strong></div>
+        <div>Vehicle: Toyota Corolla (MH12AB1234)</div>
+        <div>Service: ${booking.serviceType}</div>
+      </div>
+    `;
+
+    let partsSubtotal = 0;
+    document.getElementById("partsBody").innerHTML = spareParts
+      .map((p) => {
+        const amount = p.qty * p.price;
+        partsSubtotal += amount;
+        return `
+          <tr>
+            <td>${p.name}</td>
+            <td class="num">${p.qty}</td>
+            <td class="num">$${p.price.toFixed(2)}</td>
+            <td class="num">$${amount.toFixed(2)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    let labourSubtotal = 0;
+    document.getElementById("labourBody").innerHTML = labourCharges
+      .map((l) => {
+        const amount = l.hours * l.rate;
+        labourSubtotal += amount;
+        return `
+          <tr>
+            <td>${l.task}</td>
+            <td class="num">${l.hours.toFixed(1)}</td>
+            <td class="num">$${l.rate.toFixed(2)}</td>
+            <td class="num">$${amount.toFixed(2)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const subtotal = partsSubtotal + labourSubtotal;
+    const tax = subtotal * 0.1;
+    const grandTotal = subtotal + tax;
+
+    document.getElementById("totalsBox").innerHTML = `
+      <div class="total-row"><span>Spare Parts Subtotal</span><span>$${partsSubtotal.toFixed(2)}</span></div>
+      <div class="total-row"><span>Labour Subtotal</span><span>$${labourSubtotal.toFixed(2)}</span></div>
+      <div class="total-row"><span>Tax (10%)</span><span>$${tax.toFixed(2)}</span></div>
+      <div class="grand-total"><span>Total Service Cost</span><span>$${grandTotal.toFixed(2)}</span></div>
+    `;
+  </script>
+</body>
+</html>

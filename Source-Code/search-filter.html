@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search &amp; Filter Garages</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    label.filter-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 0.25rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      font-size: 0.875rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #111827;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.875rem;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .check-label input {
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      text-decoration: underline;
+    }
+
+    .results-count {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .garage-card {
+      background-color: #ffffff;
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .garage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .garage-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .price-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background-color: #eff6ff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .garage-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+      color: #6b7280;
+    }
+
+    .status-open { color: #059669; font-weight: 600; }
+    .status-closed { color: #dc2626; font-weight: 600; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.15rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      background-color: #f3f4f6;
+      color: #374151;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.25rem;
+    }
+
+    .details-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .details-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      padding: 1.5rem;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Search &amp; Filter Garages</h1>
+      <p class="subtitle">Find the right garage by location, price, rating, and service availability.</p>
+
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search garage name or keyword..."
+        aria-label="Search garage name"
+      />
+
+      <div class="filters-grid">
+        <div>
+          <label class="filter-label" for="locationFilter">Location</label>
+          <select id="locationFilter">
+            <option value="all">All Locations</option>
+            <option value="Downtown">Downtown</option>
+            <option value="Bandra West">Bandra West</option>
+            <option value="Powai">Powai</option>
+            <option value="Thane West">Thane West</option>
+            <option value="Lower Parel">Lower Parel</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="filter-label" for="priceFilter">Max Price</label>
+          <select id="priceFilter">
+            <option value="all">Any Price</option>
+            <option value="100">Under $100</option>
+            <option value="130">Under $130</option>
+            <option value="160">Under $160</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="filter-label" for="ratingFilter">Min Rating</label>
+          <select id="ratingFilter">
+            <option value="0">Any Rating</option>
+            <option value="4.0">4.0★ &amp; up</option>
+            <option value="4.5">4.5★ &amp; up</option>
+            <option value="4.8">4.8★ &amp; up</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="filter-label" for="serviceFilter">Service Available</label>
+          <select id="serviceFilter">
+            <option value="all">All Services</option>
+            <option value="Oil Change">Oil Change</option>
+            <option value="Brakes">Brakes</option>
+            <option value="Tires">Tires</option>
+            <option value="EV Service">EV Service</option>
+            <option value="Engine Repair">Engine Repair</option>
+            <option value="AC Service">AC Service</option>
+            <option value="General Service">General Service</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="check-label">
+          <input type="checkbox" id="openOnly" />
+          Open now only
+        </label>
+        <span class="results-count" id="resultsCount"></span>
+        <button type="button" class="reset-btn" id="resetBtn">Reset Filters</button>
+      </div>
+    </header>
+
+    <main class="results-list" id="resultsList" aria-live="polite"></main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="nearby-garages.html">Nearby Garages</a> ·
+      <a href="garage-comparison.html">Compare Garages</a> ·
+      <a href="garage-details.html">Garage Details</a> ·
+      <a href="service-booking.html">Book Service</a> ·
+      <a href="admin-dashboard.html">Admin Dashboard</a>
+    </nav>
+  </div>
+
+  <script>
+    const garages = [
+      {
+        id: "quickfix",
+        name: "QuickFix Auto Care",
+        location: "Downtown",
+        price: 120,
+        rating: 4.7,
+        open: true,
+        services: ["Oil Change", "Brakes", "General Service"],
+      },
+      {
+        id: "metro",
+        name: "Metro Wheel & Tire",
+        location: "Bandra West",
+        price: 95,
+        rating: 4.5,
+        open: true,
+        services: ["Tires", "Brakes", "General Service"],
+      },
+      {
+        id: "greenvolt",
+        name: "GreenVolt EV Service",
+        location: "Powai",
+        price: 150,
+        rating: 4.9,
+        open: true,
+        services: ["EV Service", "General Service"],
+      },
+      {
+        id: "highway",
+        name: "Highway Express Garage",
+        location: "Thane West",
+        price: 85,
+        rating: 4.2,
+        open: false,
+        services: ["Engine Repair", "AC Service", "Oil Change"],
+      },
+      {
+        id: "cityline",
+        name: "Cityline Motors Workshop",
+        location: "Lower Parel",
+        price: 110,
+        rating: 4.6,
+        open: true,
+        services: ["General Service", "Oil Change", "AC Service"],
+      },
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const locationFilter = document.getElementById("locationFilter");
+    const priceFilter = document.getElementById("priceFilter");
+    const ratingFilter = document.getElementById("ratingFilter");
+    const serviceFilter = document.getElementById("serviceFilter");
+    const openOnly = document.getElementById("openOnly");
+    const resultsCount = document.getElementById("resultsCount");
+    const resultsList = document.getElementById("resultsList");
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const loc = locationFilter.value;
+      const maxPrice = priceFilter.value === "all" ? Infinity : Number(priceFilter.value);
+      const minRating = Number(ratingFilter.value);
+      const service = serviceFilter.value;
+      const onlyOpen = openOnly.checked;
+
+      const filtered = garages.filter((g) => {
+        if (loc !== "all" && g.location !== loc) return false;
+        if (g.price > maxPrice) return false;
+        if (g.rating < minRating) return false;
+        if (service !== "all" && !g.services.includes(service)) return false;
+        if (onlyOpen && !g.open) return false;
+        if (
+          query &&
+          !g.name.toLowerCase().includes(query) &&
+          !g.location.toLowerCase().includes(query) &&
+          !g.services.some((s) => s.toLowerCase().includes(query))
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "garage" : "garages"} found`;
+      resultsList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No garages match your current filters. Try adjusting or resetting them.";
+        resultsList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((g) => {
+        const card = document.createElement("article");
+        card.className = "garage-card";
+        card.innerHTML = `
+          <div class="garage-top">
+            <h2 class="garage-name">${g.name}</h2>
+            <span class="price-pill">From $${g.price}</span>
+          </div>
+          <div class="garage-meta">
+            <span>${g.location}</span>
+            <span>★ ${g.rating.toFixed(1)}</span>
+            <span class="${g.open ? "status-open" : "status-closed"}">${g.open ? "Open now" : "Closed"}</span>
+          </div>
+          <div class="tags">${g.services.map((s) => `<span class="tag">${s}</span>`).join("")}</div>
+          <div class="card-actions">
+            <a class="details-link" href="garage-details.html?id=${g.id}">View Details →</a>
+          </div>
+        `;
+        resultsList.appendChild(card);
+      });
+    }
+
+    [searchInput, locationFilter, priceFilter, ratingFilter, serviceFilter, openOnly].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      locationFilter.value = "all";
+      priceFilter.value = "all";
+      ratingFilter.value = "0";
+      serviceFilter.value = "all";
+      openOnly.checked = false;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

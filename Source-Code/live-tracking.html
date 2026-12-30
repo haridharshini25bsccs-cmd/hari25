@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Service Tracking</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-item span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: #2563eb;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .step-marker {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background-color: #f3f4f6;
+      color: #6b7280;
+      border: 2px solid #d1d5db;
+    }
+
+    .step.done .step-marker {
+      background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .step.active .step-marker {
+      background-color: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    .step-content strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #111827;
+    }
+
+    .step.pending .step-content strong {
+      color: #6b7280;
+    }
+
+    .step-content p {
+      font-size: 0.83rem;
+      color: #6b7280;
+      margin-top: 0.15rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      background-color: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e5e7eb;
+    }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: 0.875rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-time {
+      font-size: 0.78rem;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <h1>Live Service Tracking</h1>
+      <p class="subtitle">Follow real-time updates on your vehicle's repair progress.</p>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+    </main>
+
+    <section class="card" aria-label="Service progress">
+      <div class="progress-header">
+        <strong id="progressLabel">Progress: 0%</strong>
+        <span class="live-pill"><span class="live-dot"></span> Live Updates</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+
+      <ol class="steps" id="stepsList"></ol>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="nextBtn">Simulate Next Update</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset Tracking</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Activity log">
+      <h2>Service Activity Log</h2>
+      <ul class="log-list" id="logList"></ul>
+    </section>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="repair-approval.html">Repair Approvals</a> ·
+      <a href="service-booking.html">Book Service</a> ·
+      <a href="booking-confirmation.html">Confirmation</a> ·
+      <a href="pickup-dropoff.html">Pickup &amp; Drop-off</a> ·
+      <a href="nearby-garages.html">Nearby Garages</a>
+    </nav>
+  </div>
+
+  <script>
+    const stages = [
+      {
+        title: "Booking Confirmed",
+        desc: "Your service booking has been confirmed by the garage.",
+        log: "Booking confirmed and service slot reserved.",
+      },
+      {
+        title: "Vehicle Picked Up",
+        desc: "Our driver has picked up your vehicle and delivered it to the garage.",
+        log: "Vehicle picked up and checked in at the service center.",
+      },
+      {
+        title: "Under Repair",
+        desc: "Technicians are currently inspecting and repairing your vehicle.",
+        log: "Technician started requested repairs and parts replacement.",
+      },
+      {
+        title: "Ready for Delivery",
+        desc: "Quality checks are complete. Your vehicle is ready for delivery or pickup.",
+        log: "Service completed! Vehicle is ready for delivery.",
+      },
+    ];
+
+    function getBookingSummary() {
+      try {
+        const latest = JSON.parse(localStorage.getItem("latest_booking"));
+        if (latest) return latest;
+      } catch {
+        // Use fallback.
+      }
+      return {
+        id: "BK-482910",
+        garage: "QuickFix Auto Care",
+        serviceType: "General Servicing",
+        date: "2026-12-30",
+        time: "10:30 AM",
+      };
+    }
+
+    const booking = getBookingSummary();
+    document.getElementById("summaryGrid").innerHTML = `
+      <div class="summary-item"><strong>Booking ID</strong><span>${booking.id || "BK-482910"}</span></div>
+      <div class="summary-item"><strong>Garage</strong><span>${booking.garage}</span></div>
+      <div class="summary-item"><strong>Service</strong><span>${booking.serviceType}</span></div>
+      <div class="summary-item"><strong>Scheduled</strong><span>${booking.date}</span></div>
+    `;
+
+    const STORAGE_KEY = "live_tracking_step";
+    let currentStep = Number(localStorage.getItem(STORAGE_KEY));
+    if (Number.isNaN(currentStep) || currentStep < 0 || currentStep >= stages.length) {
+      currentStep = 2; // Start at "Under Repair" for demo.
+    }
+
+    const stepsList = document.getElementById("stepsList");
+    const logList = document.getElementById("logList");
+    const progressFill = document.getElementById("progressFill");
+    const progressBar = document.getElementById("progressBar");
+    const progressLabel = document.getElementById("progressLabel");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const sampleTimes = ["09:00 AM", "09:40 AM", "10:25 AM", "12:15 PM"];
+
+    function render() {
+      const percent = Math.round(((currentStep + 1) / stages.length) * 100);
+      progressFill.style.width = `${percent}%`;
+      progressBar.setAttribute("aria-valuenow", String(percent));
+      progressLabel.textContent = `Progress: ${percent}% — ${stages[currentStep].title}`;
+
+      stepsList.innerHTML = stages
+        .map((stage, idx) => {
+          const cls = idx < currentStep ? "done" : idx === currentStep ? "active" : "pending";
+          const marker = idx < currentStep ? "✓" : idx + 1;
+          return `
+            <li class="step ${cls}">
+              <span class="step-marker">${marker}</span>
+              <div class="step-content">
+                <strong>${stage.title}</strong>
+                <p>${stage.desc}</p>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+
+      const completedLogs = stages
+        .slice(0, currentStep + 1)
+        .map((stage, idx) => ({ text: stage.log, time: sampleTimes[idx] }))
+        .reverse();
+
+      logList.innerHTML = completedLogs
+        .map(
+          (entry) => `
+          <li class="log-item">
+            <span>${entry.text}</span>
+            <span class="log-time">${entry.time}</span>
+          </li>`
+        )
+        .join("");
+
+      nextBtn.disabled = currentStep >= stages.length - 1;
+      nextBtn.textContent =
+        currentStep >= stages.length - 1 ? "Service Complete" : "Simulate Next Update";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentStep < stages.length - 1) {
+        currentStep += 1;
+        localStorage.setItem(STORAGE_KEY, String(currentStep));
+        render();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentStep = 0;
+      localStorage.setItem(STORAGE_KEY, String(currentStep));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

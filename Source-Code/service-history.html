@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service History</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.35rem;
+      color: #111827;
+    }
+
+    .stat-box span {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    input,
+    select {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.9rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      background-color: #f9fafb;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+    }
+
+    .status-paid {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-pending {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .invoice-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .invoice-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      padding: 1.5rem 0;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <h1>Service History</h1>
+      <p class="subtitle">Track your past vehicle services, repairs, and payments in one place.</p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="controls">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search by vehicle, garage, or service..."
+          aria-label="Search service history"
+        />
+        <select id="statusFilter" aria-label="Filter by payment status">
+          <option value="all">All Statuses</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>ID</th>
+              <th>Vehicle</th>
+              <th>Garage</th>
+              <th>Service / Repair</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Invoice</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="emptyState" style="display: none;">No service records match your search.</p>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="digital-invoice.html">Digital Invoice</a> ·
+      <a href="online-payment.html">Payment</a> ·
+      <a href="notifications.html">Notifications</a> ·
+      <a href="live-tracking.html">Live Tracking</a> ·
+      <a href="service-booking.html">Book Service</a>
+    </nav>
+  </div>
+
+  <script>
+    const sampleHistory = [
+      {
+        date: "2026-11-12",
+        id: "BK-390421",
+        vehicle: "Toyota Corolla (MH12AB1234)",
+        garage: "QuickFix Auto Care",
+        service: "General Servicing & Brake Pads",
+        amount: 231.0,
+        status: "Paid",
+      },
+      {
+        date: "2026-08-04",
+        id: "BK-312087",
+        vehicle: "Toyota Corolla (MH12AB1234)",
+        garage: "Metro Wheel & Tire",
+        service: "Tyre Replacement & Alignment",
+        amount: 165.0,
+        status: "Paid",
+      },
+      {
+        date: "2026-05-19",
+        id: "BK-278540",
+        vehicle: "Hyundai Ioniq 5 (MH01EV5500)",
+        garage: "GreenVolt EV Service",
+        service: "EV Coolant & Cabin Filter",
+        amount: 159.5,
+        status: "Paid",
+      },
+      {
+        date: "2026-02-27",
+        id: "BK-204119",
+        vehicle: "Toyota Corolla (MH12AB1234)",
+        garage: "Cityline Motors Workshop",
+        service: "Oil Change & AC Service",
+        amount: 132.0,
+        status: "Paid",
+      },
+    ];
+
+    function loadHistory() {
+      let booked = [];
+      try {
+        const stored = JSON.parse(localStorage.getItem("service_bookings")) || [];
+        booked = stored.map((b, i) => ({
+          date: b.date || "2026-12-30",
+          id: b.id || `BK-NEW-${i + 1}`,
+          vehicle: "Registered Vehicle",
+          garage: b.garage,
+          service: b.serviceType,
+          amount: b.estimatedCost ? Number(String(b.estimatedCost).replace(/[^0-9.]/g, "")) : 120,
+          status: "Pending",
+        }));
+      } catch {
+        booked = [];
+      }
+      return [...booked.reverse(), ...sampleHistory];
+    }
+
+    const allRecords = loadHistory();
+    const totalSpent = allRecords
+      .filter((r) => r.status === "Paid")
+      .reduce((sum, r) => sum + r.amount, 0);
+    const lastDate = allRecords.length ? allRecords[0].date : "—";
+
+    document.getElementById("statsGrid").innerHTML = `
+      <div class="stat-box"><strong>${allRecords.length}</strong><span>Total Services</span></div>
+      <div class="stat-box"><strong>$${totalSpent.toFixed(2)}</strong><span>Total Paid</span></div>
+      <div class="stat-box"><strong>${lastDate}</strong><span>Last Service Date</span></div>
+    `;
+
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const historyBody = document.getElementById("historyBody");
+    const tableWrap = document.getElementById("tableWrap");
+    const emptyState = document.getElementById("emptyState");
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+
+      const filtered = allRecords.filter((r) => {
+        if (status !== "all" && r.status !== status) return false;
+        if (!query) return true;
+        return (
+          r.vehicle.toLowerCase().includes(query) ||
+          r.garage.toLowerCase().includes(query) ||
+          r.service.toLowerCase().includes(query) ||
+          r.id.toLowerCase().includes(query)
+        );
+      });
+
+      historyBody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tableWrap.style.display = "none";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      tableWrap.style.display = "block";
+      emptyState.style.display = "none";
+
+      filtered.forEach((r) => {
+        const badgeClass = r.status === "Paid" ? "status-paid" : "status-pending";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.date}</td>
+          <td>${r.id}</td>
+          <td>${r.vehicle}</td>
+          <td>${r.garage}</td>
+          <td>${r.service}</td>
+          <td>$${r.amount.toFixed(2)}</td>
+          <td><span class="status-badge ${badgeClass}">${r.status}</span></td>
+          <td><a class="invoice-link" href="digital-invoice.html">View →</a></td>
+        `;
+        historyBody.appendChild(tr);
+      });
+    }
+
+    searchInput.addEventListener("input", render);
+    statusFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

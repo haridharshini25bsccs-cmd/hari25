@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarCareConnect — Smart Vehicle Service &amp; Garage Platform</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      line-height: 1.5;
+    }
+
+    /* Navigation */
+    .navbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #2563eb;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: #111827;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #374151;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: #2563eb;
+    }
+
+    .nav-cta {
+      padding: 0.5rem 0.95rem;
+      background-color: #2563eb;
+      color: #ffffff !important;
+      border-radius: 8px;
+      font-weight: 600 !important;
+    }
+
+    .nav-cta:hover {
+      background-color: #1d4ed8;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+      color: #ffffff;
+      padding: 4rem 1.25rem;
+      text-align: center;
+    }
+
+    .hero-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.4rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      color: #1d4ed8;
+    }
+
+    .btn-outline {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    /* Sections */
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-sub {
+      font-size: 0.95rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .step-card {
+      background-color: #ffffff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 0.75rem;
+      border-radius: 50%;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .step-card p {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    /* Feature Links */
+    .category-group {
+      margin-bottom: 2rem;
+    }
+
+    .category-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 0.85rem;
+      padding-left: 0.65rem;
+      border-left: 4px solid #2563eb;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 1rem;
+    }
+
+    .feature-card {
+      display: block;
+      background-color: #ffffff;
+      padding: 1.2rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e5e7eb;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .feature-card:hover {
+      border-color: #2563eb;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+    }
+
+    .feature-card h4 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.25rem;
+    }
+
+    .feature-card p {
+      font-size: 0.83rem;
+      color: #6b7280;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 0.75rem;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-inner {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">CarCare<span>Connect</span></a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="search-filter.html">Find Garages</a>
+        <a href="garage-comparison.html">Compare</a>
+        <a href="live-tracking.html">Track Service</a>
+        <a href="garage-dashboard.html">For Garages</a>
+        <a href="admin-dashboard.html">Admin</a>
+        <a href="login.html">Sign In</a>
+        <a href="register.html" class="nav-cta">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Your Vehicle Care, Connected &amp; Simplified</h1>
+      <p>
+        Find trusted nearby garages, compare prices and ratings, book services online,
+        track repairs in real time, and pay securely—all from one place.
+      </p>
+      <div class="hero-actions">
+        <a href="service-booking.html" class="btn btn-white">Book a Service</a>
+        <a href="nearby-garages.html" class="btn btn-outline">Find Nearby Garages</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Get your vehicle serviced in three simple steps.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Find &amp; Compare</h3>
+        <p>Search nearby garages and compare service costs, customer ratings, and repair times.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Book &amp; Track</h3>
+        <p>Schedule your preferred date, pickup &amp; drop-off, and follow live service status updates.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Approve &amp; Pay</h3>
+        <p>Review digital repair quotes, pay securely online, and download itemized invoices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <h2 class="section-title">Explore CarCareConnect</h2>
+    <p class="section-sub">Quick access to every customer, garage, and admin feature.</p>
+
+    <div class="category-group">
+      <h3 class="category-title">Account &amp; Vehicles</h3>
+      <div class="features-grid">
+        <a href="register.html" class="feature-card"><h4>User Registration</h4><p>Sign up with name, email, phone, and password.</p></a>
+        <a href="login.html" class="feature-card"><h4>User Login</h4><p>Access your CarCareConnect account securely.</p></a>
+        <a href="vehicle-registration.html" class="feature-card"><h4>Vehicle Registration</h4><p>Add brand, model, reg. number, and fuel type.</p></a>
+      </div>
+    </div>
+
+    <div class="category-group">
+      <h3 class="category-title">Discover Garages</h3>
+      <div class="features-grid">
+        <a href="nearby-garages.html" class="feature-card"><h4>Nearby Garage Search</h4><p>Find garages sorted by your current location.</p></a>
+        <a href="search-filter.html" class="feature-card"><h4>Search &amp; Filter</h4><p>Filter by location, price, rating, and services.</p></a>
+        <a href="garage-comparison.html" class="feature-card"><h4>Garage Comparison</h4><p>Compare cost, ratings, and repair time side by side.</p></a>
+        <a href="garage-details.html" class="feature-card"><h4>Garage Details</h4><p>View address, phone, services, and working hours.</p></a>
+      </div>
+    </div>
+
+    <div class="category-group">
+      <h3 class="category-title">Booking &amp; Tracking</h3>
+      <div class="features-grid">
+        <a href="service-selection.html" class="feature-card"><h4>Service Selection</h4><p>Choose oil change, engine repair, tyres, and more.</p></a>
+        <a href="service-booking.html" class="feature-card"><h4>Service Booking</h4><p>Pick a garage, service, date, time, and see cost estimate.</p></a>
+        <a href="pickup-dropoff.html" class="feature-card"><h4>Pickup &amp; Drop-off</h4><p>Schedule doorstep vehicle pickup and delivery.</p></a>
+        <a href="booking-confirmation.html" class="feature-card"><h4>Booking Confirmation</h4><p>View and print your confirmed booking receipt.</p></a>
+        <a href="live-tracking.html" class="feature-card"><h4>Live Service Tracking</h4><p>Follow Booking Confirmed → Ready for Delivery.</p></a>
+        <a href="notifications.html" class="feature-card"><h4>Customer Notifications</h4><p>Stay updated on bookings, repairs, and delivery.</p></a>
+      </div>
+    </div>
+
+    <div class="category-group">
+      <h3 class="category-title">Billing &amp; Feedback</h3>
+      <div class="features-grid">
+        <a href="repair-approval.html" class="feature-card"><h4>Digital Repair Approval</h4><p>Review and approve or reject repair quotes online.</p></a>
+        <a href="online-payment.html" class="feature-card"><h4>Online Payment</h4><p>Pay bills via Card, UPI, or Net Banking.</p></a>
+        <a href="digital-invoice.html" class="feature-card"><h4>Digital Invoice</h4><p>Itemized spare parts, labour, and tax receipt.</p></a>
+        <a href="service-history.html" class="feature-card"><h4>Service History</h4><p>Review past services, repairs, and payments.</p></a>
+        <a href="customer-feedback.html" class="feature-card"><h4>Customer Feedback</h4><p>Rate garages and share your service review.</p></a>
+      </div>
+    </div>
+
+    <div class="category-group">
+      <h3 class="category-title">Garage &amp; Admin Management</h3>
+      <div class="features-grid">
+        <a href="garage-dashboard.html" class="feature-card"><h4>Garage Dashboard</h4><p>Manage bookings, customers, and repair requests.</p></a>
+        <a href="booking-management.html" class="feature-card"><h4>Booking Management</h4><p>Accept, reject, or reschedule service bookings.</p></a>
+        <a href="spare-parts.html" class="feature-card"><h4>Spare Parts Management</h4><p>Track stock levels and log part replacements.</p></a>
+        <a href="admin-dashboard.html" class="feature-card"><h4>Admin Dashboard</h4><p>Oversee customers, garages, bookings, and activity.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 CarCareConnect. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+  </script>
+</body>
+</html>

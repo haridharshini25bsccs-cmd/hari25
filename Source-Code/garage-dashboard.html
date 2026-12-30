@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garage Dashboard</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .stat-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.45rem;
+      color: #111827;
+      margin-bottom: 0.15rem;
+    }
+
+    .stat-box span {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background-color: #f3f4f6;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      background-color: #f9fafb;
+    }
+
+    select.status-select {
+      padding: 0.35rem 0.55rem;
+      font-size: 0.82rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #111827;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+    }
+
+    .badge-pending {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .badge-approved {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .badge-declined {
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      margin-right: 0.3rem;
+    }
+
+    .btn-approve {
+      background-color: #059669;
+      color: #ffffff;
+    }
+
+    .btn-decline {
+      background-color: #ffffff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-row">
+        <div>
+          <h1>Garage Owner Dashboard</h1>
+          <p class="subtitle">Manage bookings, customers, and repair requests.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+    </header>
+
+    <main class="card">
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" class="tab-btn active" data-tab="bookings">Bookings</button>
+        <button type="button" class="tab-btn" data-tab="requests">Repair Requests</button>
+        <button type="button" class="tab-btn" data-tab="customers">Customers</button>
+      </div>
+
+      <section class="panel active" id="panel-bookings">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-requests">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Customer / Vehicle</th>
+                <th>Issue</th>
+                <th>Estimate</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="requestsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-customers">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Vehicle</th>
+                <th>Visits</th>
+              </tr>
+            </thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="customer-feedback.html">Feedback</a> ·
+      <a href="service-history.html">Service History</a> ·
+      <a href="digital-invoice.html">Digital Invoice</a> ·
+      <a href="online-payment.html">Payment</a> ·
+      <a href="live-tracking.html">Live Tracking</a>
+    </nav>
+  </div>
+
+  <script>
+    const STATUS_OPTIONS = [
+      "Booking Confirmed",
+      "Vehicle Picked Up",
+      "Under Repair",
+      "Ready for Delivery",
+    ];
+
+    const defaultBookings = [
+      { id: "BK-482910", customer: "Aarav Mehta", service: "General Servicing", date: "2026-12-30", status: "Under Repair" },
+      { id: "BK-482915", customer: "Priya Sharma", service: "Brake Inspection & Repair", date: "2026-12-30", status: "Vehicle Picked Up" },
+      { id: "BK-482922", customer: "Rohan Desai", service: "Oil Change", date: "2026-12-31", status: "Booking Confirmed" },
+    ];
+
+    const defaultRequests = [
+      { id: "RQ-301", info: "Aarav Mehta · Toyota Corolla", issue: "Front brake pads replacement", estimate: "$176.00", status: "Pending" },
+      { id: "RQ-304", info: "Neha Kulkarni · Honda City", issue: "AC cooling weak, gas refill", estimate: "$82.50", status: "Pending" },
+      { id: "RQ-298", info: "Vikram Patel · Hyundai Creta", issue: "Battery replacement", estimate: "$121.00", status: "Approved" },
+    ];
+
+    const customers = [
+      { name: "Aarav Mehta", phone: "+91 98201 11223", vehicle: "Toyota Corolla (MH12AB1234)", visits: 4 },
+      { name: "Priya Sharma", phone: "+91 98202 33445", vehicle: "Hyundai Ioniq 5 (MH01EV5500)", visits: 2 },
+      { name: "Rohan Desai", phone: "+91 98203 55667", vehicle: "Maruti Swift (MH04CD7890)", visits: 3 },
+      { name: "Neha Kulkarni", phone: "+91 98204 77889", vehicle: "Honda City (MH02EF3456)", visits: 1 },
+    ];
+
+    let bookings = loadData("dashboard_bookings", defaultBookings);
+    let requests = loadData("dashboard_requests", defaultRequests);
+
+    function loadData(key, fallback) {
+      try {
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch {
+        // Fallback.
+      }
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function renderStats() {
+      const pendingReqs = requests.filter((r) => r.status === "Pending").length;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-box"><strong>${bookings.length}</strong><span>Active Bookings</span></div>
+        <div class="stat-box"><strong>${customers.length}</strong><span>Registered Customers</span></div>
+        <div class="stat-box"><strong>${pendingReqs}</strong><span>Pending Repair Requests</span></div>
+        <div class="stat-box"><strong>$1,420</strong><span>This Week's Revenue</span></div>
+      `;
+    }
+
+    function renderBookings() {
+      const body = document.getElementById("bookingsBody");
+      body.innerHTML = bookings
+        .map((b, idx) => {
+          const options = STATUS_OPTIONS.map(
+            (opt) => `<option value="${opt}" ${opt === b.status ? "selected" : ""}>${opt}</option>`
+          ).join("");
+          return `
+            <tr>
+              <td>${b.id}</td>
+              <td>${b.customer}</td>
+              <td>${b.service}</td>
+              <td>${b.date}</td>
+              <td>
+                <select class="status-select" data-booking-idx="${idx}" aria-label="Status for ${b.id}">
+                  ${options}
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      body.querySelectorAll("select[data-booking-idx]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const idx = Number(sel.dataset.bookingIdx);
+          bookings[idx].status = sel.value;
+          saveData("dashboard_bookings", bookings);
+        });
+      });
+    }
+
+    function renderRequests() {
+      const body = document.getElementById("requestsBody");
+      body.innerHTML = requests
+        .map((r, idx) => {
+          const cls =
+            r.status === "Approved"
+              ? "badge-approved"
+              : r.status === "Declined"
+              ? "badge-declined"
+              : "badge-pending";
+          const actions =
+            r.status === "Pending"
+              ? `<button type="button" class="btn-sm btn-approve" data-req="${idx}" data-act="Approved">Approve</button>
+                 <button type="button" class="btn-sm btn-decline" data-req="${idx}" data-act="Declined">Decline</button>`
+              : `<span style="color:#6b7280;font-size:0.8rem;">Done</span>`;
+          return `
+            <tr>
+              <td>${r.id}</td>
+              <td>${r.info}</td>
+              <td>${r.issue}</td>
+              <td>${r.estimate}</td>
+              <td><span class="badge ${cls}">${r.status}</span></td>
+              <td>${actions}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      body.querySelectorAll("button[data-req]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.req);
+          requests[idx].status = btn.dataset.act;
+          saveData("dashboard_requests", requests);
+          renderRequests();
+          renderStats();
+        });
+      });
+    }
+
+    function renderCustomers() {
+      document.getElementById("customersBody").innerHTML = customers
+        .map(
+          (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.phone}</td>
+            <td>${c.vehicle}</td>
+            <td>${c.visits}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    renderStats();
+    renderBookings();
+    renderRequests();
+    renderCustomers();
+  </script>
+</body>
+</html>

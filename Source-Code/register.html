@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create an Account</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.125rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: #374151;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input.invalid {
+      border-color: #dc2626;
+    }
+
+    input.invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 4rem;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .error-msg {
+      display: block;
+      min-height: 1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .footer-text {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Create an Account</h1>
+    <p class="subtitle">Sign up with your details below.</p>
+
+    <form id="registerForm" novalidate>
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Jane Doe"
+          autocomplete="name"
+          required
+        />
+        <span class="error-msg" id="nameError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="jane@example.com"
+          autocomplete="email"
+          required
+        />
+        <span class="error-msg" id="emailError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          placeholder="+1 555 123 4567"
+          autocomplete="tel"
+          required
+        />
+        <span class="error-msg" id="phoneError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="At least 8 characters"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePassword"
+            aria-label="Show password"
+          >
+            Show
+          </button>
+        </div>
+        <span class="error-msg" id="passwordError"></span>
+      </div>
+
+      <button type="submit" class="submit-btn">Sign Up</button>
+    </form>
+
+    <div
+      class="status-banner"
+      id="statusBanner"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <p class="footer-text">
+      Already have an account? <a href="login.html" class="link">Sign in</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const statusBanner = document.getElementById("statusBanner");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    const fields = {
+      name: {
+        input: document.getElementById("name"),
+        error: document.getElementById("nameError"),
+        validate(value) {
+          if (!value.trim()) return "Please enter your full name.";
+          if (value.trim().length < 2) return "Name must be at least 2 characters.";
+          return "";
+        },
+      },
+      email: {
+        input: document.getElementById("email"),
+        error: document.getElementById("emailError"),
+        validate(value) {
+          if (!value.trim()) return "Please enter your email address.";
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailPattern.test(value.trim())) return "Please enter a valid email address.";
+          return "";
+        },
+      },
+      phone: {
+        input: document.getElementById("phone"),
+        error: document.getElementById("phoneError"),
+        validate(value) {
+          if (!value.trim()) return "Please enter your phone number.";
+          const digits = value.replace(/\D/g, "");
+          if (digits.length < 7 || digits.length > 15) {
+            return "Please enter a valid phone number (7–15 digits).";
+          }
+          return "";
+        },
+      },
+      password: {
+        input: passwordInput,
+        error: document.getElementById("passwordError"),
+        validate(value) {
+          if (!value) return "Please enter a password.";
+          if (value.length < 8) return "Password must be at least 8 characters.";
+          return "";
+        },
+      },
+    };
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "Hide" : "Show";
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+
+    function validateField(key) {
+      const field = fields[key];
+      const message = field.validate(field.input.value);
+      field.error.textContent = message;
+      field.input.classList.toggle("invalid", Boolean(message));
+      field.input.setAttribute("aria-invalid", Boolean(message));
+      return !message;
+    }
+
+    Object.keys(fields).forEach((key) => {
+      fields[key].input.addEventListener("input", () => {
+        if (fields[key].input.classList.contains("invalid")) {
+          validateField(key);
+        }
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      statusBanner.classList.remove("visible");
+
+      const allValid = Object.keys(fields).map(validateField).every(Boolean);
+      if (!allValid) return;
+
+      const name = fields.name.input.value.trim();
+      const email = fields.email.input.value.trim();
+
+      statusBanner.textContent = `Registration successful! Welcome, ${name} (${email}).`;
+      statusBanner.classList.add("visible");
+
+      form.reset();
+      passwordInput.type = "password";
+      togglePasswordBtn.textContent = "Show";
+      togglePasswordBtn.setAttribute("aria-label", "Show password");
+    });
+  </script>
+</body>
+</html>

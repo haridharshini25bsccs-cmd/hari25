@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Repair Approval</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .quote-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .quote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .quote-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .quote-meta {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0.2rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-approved {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-rejected {
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+    }
+
+    .items-table th,
+    .items-table td {
+      padding: 0.55rem 0.25rem;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    .items-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+    }
+
+    .items-table td:last-child,
+    .items-table th:last-child {
+      text-align: right;
+    }
+
+    .items-table tr.total-row td {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 1rem;
+      padding-top: 0.75rem;
+      color: #111827;
+    }
+
+    .note-box {
+      font-size: 0.85rem;
+      color: #4b5563;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .reason-input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+      outline: none;
+    }
+
+    .reason-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.65rem 1rem;
+      font-size: 0.925rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-approve {
+      background-color: #059669;
+      color: #ffffff;
+    }
+
+    .btn-approve:hover {
+      background-color: #047857;
+    }
+
+    .btn-reject {
+      background-color: #ffffff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-reject:hover {
+      background-color: #fef2f2;
+    }
+
+    .decision-note {
+      font-size: 0.85rem;
+      color: #374151;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .reset-wrap {
+      text-align: center;
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      color: #6b7280;
+      font-size: 0.825rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .reset-btn:hover {
+      color: #111827;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Digital Repair Approval</h1>
+      <p class="subtitle">Review itemized repair quotes from your garage and approve or reject them online.</p>
+    </header>
+
+    <main class="quote-list" id="quoteList" aria-live="polite"></main>
+
+    <div class="reset-wrap">
+      <button type="button" class="reset-btn" id="resetBtn">Reset demo quotes</button>
+    </div>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="service-booking.html">Book Service</a> ·
+      <a href="booking-confirmation.html">Confirmation</a> ·
+      <a href="pickup-dropoff.html">Pickup &amp; Drop-off</a> ·
+      <a href="nearby-garages.html">Nearby Garages</a> ·
+      <a href="vehicle-registration.html">My Vehicles</a>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "repair_quotes";
+
+    const defaultQuotes = [
+      {
+        id: "QT-4012",
+        garage: "QuickFix Auto Care",
+        vehicle: "Toyota Corolla (MH12AB1234)",
+        date: "2026-12-30",
+        status: "Pending",
+        reason: "",
+        mechanicNote: "Front brake pads are worn below 2mm. Recommend replacing pads and bleeding brake fluid.",
+        items: [
+          { name: "Front Brake Pad Set", cost: 85 },
+          { name: "Brake Fluid Flush", cost: 35 },
+          { name: "Labor Fee", cost: 40 },
+        ],
+      },
+      {
+        id: "QT-4019",
+        garage: "GreenVolt EV Service",
+        vehicle: "Hyundai Ioniq 5 (MH01EV5500)",
+        date: "2026-12-30",
+        status: "Pending",
+        reason: "",
+        mechanicNote: "Annual coolant inspection indicates low reserve level; AC cabin filter also due.",
+        items: [
+          { name: "EV Coolant Top-Up", cost: 65 },
+          { name: "Cabin Air Filter", cost: 30 },
+          { name: "Diagnostics & Labor", cost: 50 },
+        ],
+      },
+    ];
+
+    function loadQuotes() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch {
+        // Fallback to defaults.
+      }
+      return JSON.parse(JSON.stringify(defaultQuotes));
+    }
+
+    function saveQuotes(quotes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+    }
+
+    const quoteList = document.getElementById("quoteList");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function renderQuotes() {
+      const quotes = loadQuotes();
+      quoteList.innerHTML = "";
+
+      quotes.forEach((quote, index) => {
+        const subtotal = quote.items.reduce((sum, item) => sum + item.cost, 0);
+        const tax = subtotal * 0.1;
+        const total = subtotal + tax;
+
+        const statusClass =
+          quote.status === "Approved"
+            ? "status-approved"
+            : quote.status === "Rejected"
+            ? "status-rejected"
+            : "status-pending";
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const itemsHtml = quote.items
+          .map(
+            (item) =>
+              `<tr><td>${item.name}</td><td>$${item.cost.toFixed(2)}</td></tr>`
+          )
+          .join("");
+
+        let footerHtml = "";
+        if (quote.status === "Pending") {
+          footerHtml = `
+            <input
+              type="text"
+              class="reason-input"
+              id="reason-${index}"
+              placeholder="Optional comment or reason for rejection..."
+              aria-label="Optional comment for quote ${quote.id}"
+            />
+            <div class="actions">
+              <button type="button" class="btn btn-approve" data-action="approve" data-index="${index}">
+                Approve Quote
+              </button>
+              <button type="button" class="btn btn-reject" data-action="reject" data-index="${index}">
+                Reject Quote
+              </button>
+            </div>
+          `;
+        } else {
+          const noteText = quote.reason
+            ? ` — Note: "${quote.reason}"`
+            : "";
+          footerHtml = `
+            <div class="decision-note">
+              You <strong>${quote.status.toLowerCase()}</strong> this quote${noteText}.
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="quote-header">
+            <div>
+              <h2 class="quote-title">${quote.id} · ${quote.garage}</h2>
+              <p class="quote-meta">${quote.vehicle} · Sent ${quote.date}</p>
+            </div>
+            <span class="status-badge ${statusClass}">${quote.status}</span>
+          </div>
+
+          <div class="note-box">
+            <strong>Mechanic's Note:</strong> ${quote.mechanicNote}
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Item / Service</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHtml}
+              <tr>
+                <td>Estimated Tax (10%)</td>
+                <td>$${tax.toFixed(2)}</td>
+              </tr>
+              <tr class="total-row">
+                <td>Total Quote</td>
+                <td>$${total.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${footerHtml}
+        `;
+
+        quoteList.appendChild(card);
+      });
+
+      quoteList.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const index = Number(btn.dataset.index);
+          const action = btn.dataset.action;
+          const reasonInput = document.getElementById(`reason-${index}`);
+          const reason = reasonInput ? reasonInput.value.trim() : "";
+
+          const updated = loadQuotes();
+          updated[index].status = action === "approve" ? "Approved" : "Rejected";
+          updated[index].reason = reason;
+          saveQuotes(updated);
+          renderQuotes();
+        });
+      });
+    }
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderQuotes();
+    });
+
+    renderQuotes();
+  </script>
+</body>
+</html>

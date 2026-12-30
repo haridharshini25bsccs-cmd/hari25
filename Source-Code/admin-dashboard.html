@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 1.25rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .stat-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.45rem;
+      color: #111827;
+      margin-bottom: 0.15rem;
+    }
+
+    .stat-box span {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background-color: #f3f4f6;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      background-color: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 999px;
+    }
+
+    .badge-active { background-color: #ecfdf5; color: #065f46; }
+    .badge-pending { background-color: #fffbeb; color: #92400e; }
+    .badge-suspended { background-color: #fef2f2; color: #991b1b; }
+
+    .btn-sm {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background-color: #f3f4f6;
+    }
+
+    .btn-approve {
+      background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .activity-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: 0.88rem;
+      padding: 0.65rem 0.85rem;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    .activity-time {
+      font-size: 0.78rem;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Admin Dashboard</h1>
+      <p class="subtitle">Manage customers, partner garages, bookings, and platform activity.</p>
+      <div class="stats-grid" id="statsGrid"></div>
+    </header>
+
+    <main class="card">
+      <div class="tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="tab-btn active" data-tab="garages">Garages</button>
+        <button type="button" class="tab-btn" data-tab="customers">Customers</button>
+        <button type="button" class="tab-btn" data-tab="bookings">Bookings</button>
+        <button type="button" class="tab-btn" data-tab="activity">Platform Activity</button>
+      </div>
+
+      <section class="panel active" id="panel-garages">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Garage Name</th>
+                <th>Location</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="garagesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-customers">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Vehicles</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-bookings">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Garage</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-activity">
+        <ul class="activity-list" id="activityList"></ul>
+      </section>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="spare-parts.html">Spare Parts</a> ·
+      <a href="booking-management.html">Booking Management</a> ·
+      <a href="garage-dashboard.html">Garage Dashboard</a> ·
+      <a href="service-history.html">Service History</a> ·
+      <a href="nearby-garages.html">Nearby Garages</a>
+    </nav>
+  </div>
+
+  <script>
+    const defaultGarages = [
+      { name: "QuickFix Auto Care", location: "Downtown, Mumbai", rating: 4.7, status: "Active" },
+      { name: "Metro Wheel & Tire", location: "Bandra West, Mumbai", rating: 4.5, status: "Active" },
+      { name: "GreenVolt EV Service", location: "Powai, Mumbai", rating: 4.9, status: "Active" },
+      { name: "Highway Express Garage", location: "Thane West, Mumbai", rating: 4.2, status: "Pending" },
+      { name: "Cityline Motors Workshop", location: "Lower Parel, Mumbai", rating: 4.6, status: "Active" },
+    ];
+
+    const defaultCustomers = [
+      { name: "Aarav Mehta", email: "aarav@example.com", vehicles: 2, status: "Active" },
+      { name: "Priya Sharma", email: "priya@example.com", vehicles: 1, status: "Active" },
+      { name: "Rohan Desai", email: "rohan@example.com", vehicles: 1, status: "Active" },
+      { name: "Neha Kulkarni", email: "neha@example.com", vehicles: 1, status: "Suspended" },
+    ];
+
+    const bookings = [
+      { id: "BK-501101", customer: "Aarav Mehta", garage: "QuickFix Auto Care", service: "General Servicing", date: "2026-12-30", status: "Active" },
+      { id: "BK-501104", customer: "Priya Sharma", garage: "GreenVolt EV Service", service: "Brake Inspection", date: "2026-12-31", status: "Pending" },
+      { id: "BK-501108", customer: "Rohan Desai", garage: "Metro Wheel & Tire", service: "Oil Change", date: "2026-12-31", status: "Active" },
+    ];
+
+    const activityLog = [
+      { text: "Payment of $148.50 completed for booking #BK-482910.", time: "10 mins ago" },
+      { text: "Highway Express Garage submitted verification documents.", time: "1 hour ago" },
+      { text: "New customer Priya Sharma registered an account.", time: "3 hours ago" },
+      { text: "QuickFix Auto Care updated booking #BK-482910 to Under Repair.", time: "5 hours ago" },
+    ];
+
+    function load(key, fallback) {
+      try {
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch {
+        // Fallback.
+      }
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    let garages = load("admin_garages", defaultGarages);
+    let customers = load("admin_customers", defaultCustomers);
+
+    function badgeClass(status) {
+      if (status === "Active") return "badge-active";
+      if (status === "Pending") return "badge-pending";
+      return "badge-suspended";
+    }
+
+    function renderAll() {
+      const activeGarages = garages.filter((g) => g.status === "Active").length;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-box"><strong>${customers.length}</strong><span>Total Customers</span></div>
+        <div class="stat-box"><strong>${activeGarages} / ${garages.length}</strong><span>Active Garages</span></div>
+        <div class="stat-box"><strong>${bookings.length}</strong><span>Recent Bookings</span></div>
+        <div class="stat-box"><strong>$4,890</strong><span>Platform Revenue</span></div>
+      `;
+
+      const gBody = document.getElementById("garagesBody");
+      gBody.innerHTML = garages
+        .map((g, idx) => {
+          const nextAction = g.status === "Active" ? "Suspend" : "Approve";
+          return `
+            <tr>
+              <td><strong>${g.name}</strong></td>
+              <td>${g.location}</td>
+              <td>★ ${g.rating.toFixed(1)}</td>
+              <td><span class="badge ${badgeClass(g.status)}">${g.status}</span></td>
+              <td>
+                <button type="button" class="btn-sm ${nextAction === "Approve" ? "btn-approve" : ""}" data-g-idx="${idx}">
+                  ${nextAction}
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      gBody.querySelectorAll("button[data-g-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.gIdx);
+          garages[idx].status = garages[idx].status === "Active" ? "Suspended" : "Active";
+          localStorage.setItem("admin_garages", JSON.stringify(garages));
+          activityLog.unshift({
+            text: `Admin set garage "${garages[idx].name}" to ${garages[idx].status}.`,
+            time: "Just now",
+          });
+          renderAll();
+        });
+      });
+
+      const cBody = document.getElementById("customersBody");
+      cBody.innerHTML = customers
+        .map((c, idx) => {
+          const nextAction = c.status === "Active" ? "Suspend" : "Activate";
+          return `
+            <tr>
+              <td><strong>${c.name}</strong></td>
+              <td>${c.email}</td>
+              <td>${c.vehicles}</td>
+              <td><span class="badge ${badgeClass(c.status)}">${c.status}</span></td>
+              <td>
+                <button type="button" class="btn-sm" data-c-idx="${idx}">${nextAction}</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      cBody.querySelectorAll("button[data-c-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.cIdx);
+          customers[idx].status = customers[idx].status === "Active" ? "Suspended" : "Active";
+          localStorage.setItem("admin_customers", JSON.stringify(customers));
+          activityLog.unshift({
+            text: `Admin set customer "${customers[idx].name}" to ${customers[idx].status}.`,
+            time: "Just now",
+          });
+          renderAll();
+        });
+      });
+
+      document.getElementById("bookingsBody").innerHTML = bookings
+        .map(
+          (b) => `
+          <tr>
+            <td>${b.id}</td>
+            <td>${b.customer}</td>
+            <td>${b.garage}</td>
+            <td>${b.service}</td>
+            <td>${b.date}</td>
+            <td><span class="badge ${badgeClass(b.status)}">${b.status}</span></td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("activityList").innerHTML = activityLog
+        .map(
+          (a) => `
+          <li class="activity-item">
+            <span>${a.text}</span>
+            <span class="activity-time">${a.time}</span>
+          </li>`
+        )
+        .join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

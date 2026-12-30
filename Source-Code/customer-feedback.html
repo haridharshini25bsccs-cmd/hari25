@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Feedback</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.125rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+      color: #374151;
+    }
+
+    select,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.85rem;
+      line-height: 1;
+      color: #d1d5db;
+      cursor: pointer;
+      padding: 0.1rem;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .star-btn.active {
+      color: #f59e0b;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .rating-label {
+      margin-left: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    .error-msg {
+      display: block;
+      min-height: 1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.25rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .review-item {
+      padding: 0.9rem 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background-color: #f9fafb;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .review-garage {
+      font-weight: 600;
+      font-size: 0.925rem;
+      color: #111827;
+    }
+
+    .review-stars {
+      color: #f59e0b;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .review-comment {
+      font-size: 0.875rem;
+      color: #374151;
+      margin-top: 0.25rem;
+    }
+
+    .review-meta {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 0.35rem;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <h1>Rate Your Service</h1>
+      <p class="subtitle">Share your experience to help other drivers choose the best garage.</p>
+
+      <form id="feedbackForm" novalidate>
+        <div class="form-group">
+          <label for="garage">Garage</label>
+          <select id="garage" required>
+            <option value="">Select a garage</option>
+            <option value="QuickFix Auto Care">QuickFix Auto Care</option>
+            <option value="Metro Wheel & Tire">Metro Wheel & Tire</option>
+            <option value="GreenVolt EV Service">GreenVolt EV Service</option>
+            <option value="Highway Express Garage">Highway Express Garage</option>
+            <option value="Cityline Motors Workshop">Cityline Motors Workshop</option>
+          </select>
+          <span class="error-msg" id="garageError"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Overall Rating</label>
+          <div class="stars-row" id="starsRow" role="radiogroup" aria-label="Star rating">
+            <button type="button" class="star-btn" data-value="1" aria-label="1 star">★</button>
+            <button type="button" class="star-btn" data-value="2" aria-label="2 stars">★</button>
+            <button type="button" class="star-btn" data-value="3" aria-label="3 stars">★</button>
+            <button type="button" class="star-btn" data-value="4" aria-label="4 stars">★</button>
+            <button type="button" class="star-btn" data-value="5" aria-label="5 stars">★</button>
+            <span class="rating-label" id="ratingLabel">Select a rating</span>
+          </div>
+          <span class="error-msg" id="ratingError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewer">Your Name (Optional)</label>
+          <input type="text" id="reviewer" placeholder="e.g., Jane Doe" />
+        </div>
+
+        <div class="form-group">
+          <label for="comment">Feedback</label>
+          <textarea
+            id="comment"
+            placeholder="Tell us about the service quality, pricing, and turnaround time..."
+            required
+          ></textarea>
+          <span class="error-msg" id="commentError"></span>
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Feedback</button>
+      </form>
+
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+    </main>
+
+    <section class="card" aria-label="Recent reviews">
+      <h2>Recent Reviews</h2>
+      <div class="review-list" id="reviewList"></div>
+    </section>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="service-history.html">Service History</a> ·
+      <a href="digital-invoice.html">Digital Invoice</a> ·
+      <a href="online-payment.html">Payment</a> ·
+      <a href="notifications.html">Notifications</a> ·
+      <a href="live-tracking.html">Live Tracking</a>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "customer_feedback";
+    const ratingLabels = ["", "Poor", "Fair", "Good", "Very Good", "Excellent"];
+
+    const defaultReviews = [
+      {
+        garage: "QuickFix Auto Care",
+        rating: 5,
+        reviewer: "Aarav M.",
+        comment: "Fast turnaround, transparent pricing, and my car runs smoothly.",
+        date: "2026-12-18",
+      },
+      {
+        garage: "GreenVolt EV Service",
+        rating: 5,
+        reviewer: "Priya S.",
+        comment: "Very knowledgeable staff for EV maintenance and diagnostics.",
+        date: "2026-12-10",
+      },
+    ];
+
+    let selectedRating = 0;
+    const starBtns = document.querySelectorAll(".star-btn");
+    const ratingLabel = document.getElementById("ratingLabel");
+    const statusBanner = document.getElementById("statusBanner");
+    const reviewList = document.getElementById("reviewList");
+
+    function updateStars(value) {
+      starBtns.forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.value) <= value);
+      });
+      ratingLabel.textContent = value ? `${value}/5 · ${ratingLabels[value]}` : "Select a rating";
+    }
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRating = Number(btn.dataset.value);
+        updateStars(selectedRating);
+        document.getElementById("ratingError").textContent = "";
+      });
+    });
+
+    function loadReviews() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch {
+        // Fallback below.
+      }
+      return defaultReviews;
+    }
+
+    function renderReviews() {
+      const reviews = loadReviews();
+      reviewList.innerHTML = reviews
+        .map(
+          (r) => `
+          <article class="review-item">
+            <div class="review-top">
+              <span class="review-garage">${r.garage}</span>
+              <span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+            </div>
+            <p class="review-comment">${r.comment}</p>
+            <p class="review-meta">${r.reviewer || "Anonymous"} · ${r.date}</p>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("feedbackForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      statusBanner.classList.remove("visible");
+
+      const garage = document.getElementById("garage").value;
+      const reviewer = document.getElementById("reviewer").value.trim();
+      const comment = document.getElementById("comment").value.trim();
+
+      document.getElementById("garageError").textContent = garage ? "" : "Please select a garage.";
+      document.getElementById("ratingError").textContent = selectedRating ? "" : "Please select a star rating.";
+      document.getElementById("commentError").textContent = comment.length >= 5 ? "" : "Please enter at least 5 characters of feedback.";
+
+      if (!garage || !selectedRating || comment.length < 5) return;
+
+      const reviews = loadReviews();
+      reviews.unshift({
+        garage,
+        rating: selectedRating,
+        reviewer: reviewer || "Anonymous",
+        comment,
+        date: new Date().toISOString().split("T")[0],
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+      renderReviews();
+
+      statusBanner.textContent = `Thank you for rating ${garage} ${selectedRating}/5!`;
+      statusBanner.classList.add("visible");
+
+      event.target.reset();
+      selectedRating = 0;
+      updateStars(0);
+    });
+
+    renderReviews();
+  </script>
+</body>
+</html>

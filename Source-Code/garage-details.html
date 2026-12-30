@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garage Details</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 1.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .picker-row label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    select {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #111827;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .garage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      padding: 0.25rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-open {
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .status-closed {
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+
+    .rating-line {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 1.25rem;
+    }
+
+    .section {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      color: #111827;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item strong {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b7280;
+      margin-bottom: 0.25rem;
+    }
+
+    .info-item p,
+    .info-item a {
+      font-size: 0.925rem;
+      color: #111827;
+      text-decoration: none;
+    }
+
+    .info-item a.link {
+      color: #2563eb;
+      font-weight: 500;
+    }
+
+    .info-item a.link:hover {
+      text-decoration: underline;
+    }
+
+    .services-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .service-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.85rem;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    .service-price {
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .hours-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .hours-table td {
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .hours-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hours-table td:last-child {
+      text-align: right;
+      color: #374151;
+    }
+
+    .footer-nav {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .footer-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <div class="picker-row">
+        <label for="garageSelect">Select Garage</label>
+        <select id="garageSelect"></select>
+      </div>
+
+      <div id="detailsContent"></div>
+    </main>
+
+    <nav class="footer-nav" aria-label="Page navigation">
+      <a href="garage-comparison.html">Compare Garages</a> ·
+      <a href="nearby-garages.html">Nearby Garages</a> ·
+      <a href="vehicle-registration.html">My Vehicles</a> ·
+      <a href="login.html">Sign In</a> ·
+      <a href="register.html">Create Account</a>
+    </nav>
+  </div>
+
+  <script>
+    const garages = [
+      {
+        id: "quickfix",
+        name: "QuickFix Auto Care",
+        rating: 4.7,
+        reviews: 214,
+        open: true,
+        address: "12 Main Street, Downtown, Mumbai 400001",
+        phone: "+91 22 5550 1010",
+        services: [
+          { name: "Oil Change", price: "$45" },
+          { name: "Brake Service", price: "$120" },
+          { name: "Diagnostics", price: "$60" },
+          { name: "Battery Check", price: "$25" },
+        ],
+        hours: [
+          ["Monday", "8:00 AM – 7:00 PM"],
+          ["Tuesday", "8:00 AM – 7:00 PM"],
+          ["Wednesday", "8:00 AM – 7:00 PM"],
+          ["Thursday", "8:00 AM – 7:00 PM"],
+          ["Friday", "8:00 AM – 7:00 PM"],
+          ["Saturday", "9:00 AM – 5:00 PM"],
+          ["Sunday", "Closed"],
+        ],
+      },
+      {
+        id: "metro",
+        name: "Metro Wheel & Tire",
+        rating: 4.5,
+        reviews: 168,
+        open: true,
+        address: "88 Oak Avenue, Bandra West, Mumbai 400050",
+        phone: "+91 22 5550 2020",
+        services: [
+          { name: "Tire Replacement", price: "$95" },
+          { name: "Wheel Alignment", price: "$50" },
+          { name: "Battery Replacement", price: "$110" },
+          { name: "Balancing", price: "$35" },
+        ],
+        hours: [
+          ["Monday", "8:30 AM – 6:30 PM"],
+          ["Tuesday", "8:30 AM – 6:30 PM"],
+          ["Wednesday", "8:30 AM – 6:30 PM"],
+          ["Thursday", "8:30 AM – 6:30 PM"],
+          ["Friday", "8:30 AM – 6:30 PM"],
+          ["Saturday", "9:00 AM – 4:00 PM"],
+          ["Sunday", "Closed"],
+        ],
+      },
+      {
+        id: "greenvolt",
+        name: "GreenVolt EV Service",
+        rating: 4.9,
+        reviews: 132,
+        open: true,
+        address: "240 Innovation Park Rd, Powai, Mumbai 400076",
+        phone: "+91 22 5550 3030",
+        services: [
+          { name: "EV Full Inspection", price: "$150" },
+          { name: "Battery Health Report", price: "$70" },
+          { name: "Software Diagnostics", price: "$55" },
+          { name: "Coolant Service", price: "$85" },
+        ],
+        hours: [
+          ["Monday", "9:00 AM – 7:00 PM"],
+          ["Tuesday", "9:00 AM – 7:00 PM"],
+          ["Wednesday", "9:00 AM – 7:00 PM"],
+          ["Thursday", "9:00 AM – 7:00 PM"],
+          ["Friday", "9:00 AM – 7:00 PM"],
+          ["Saturday", "10:00 AM – 6:00 PM"],
+          ["Sunday", "Closed"],
+        ],
+      },
+      {
+        id: "highway",
+        name: "Highway Express Garage",
+        rating: 4.2,
+        reviews: 94,
+        open: false,
+        address: "510 Ring Road, Thane West, Mumbai 400601",
+        phone: "+91 22 5550 4040",
+        services: [
+          { name: "Towing Service", price: "$85" },
+          { name: "Engine Repair", price: "$220" },
+          { name: "AC Service", price: "$75" },
+          { name: "General Checkup", price: "$40" },
+        ],
+        hours: [
+          ["Monday", "7:30 AM – 8:00 PM"],
+          ["Tuesday", "7:30 AM – 8:00 PM"],
+          ["Wednesday", "7:30 AM – 8:00 PM"],
+          ["Thursday", "7:30 AM – 8:00 PM"],
+          ["Friday", "7:30 AM – 8:00 PM"],
+          ["Saturday", "8:00 AM – 6:00 PM"],
+          ["Sunday", "9:00 AM – 2:00 PM"],
+        ],
+      },
+      {
+        id: "cityline",
+        name: "Cityline Motors Workshop",
+        rating: 4.6,
+        reviews: 185,
+        open: true,
+        address: "7 Park Lane, Lower Parel, Mumbai 400013",
+        phone: "+91 22 5550 5050",
+        services: [
+          { name: "General Service", price: "$110" },
+          { name: "Oil Change", price: "$45" },
+          { name: "AC Service", price: "$70" },
+          { name: "Interior Cleaning", price: "$35" },
+        ],
+        hours: [
+          ["Monday", "8:00 AM – 6:30 PM"],
+          ["Tuesday", "8:00 AM – 6:30 PM"],
+          ["Wednesday", "8:00 AM – 6:30 PM"],
+          ["Thursday", "8:00 AM – 6:30 PM"],
+          ["Friday", "8:00 AM – 6:30 PM"],
+          ["Saturday", "9:00 AM – 5:00 PM"],
+          ["Sunday", "Closed"],
+        ],
+      },
+    ];
+
+    const selectEl = document.getElementById("garageSelect");
+    const contentEl = document.getElementById("detailsContent");
+
+    garages.forEach((g) => {
+      const option = document.createElement("option");
+      option.value = g.id;
+      option.textContent = g.name;
+      selectEl.appendChild(option);
+    });
+
+    function renderGarage(id) {
+      const g = garages.find((item) => item.id === id) || garages[0];
+      const statusClass = g.open ? "status-open" : "status-closed";
+      const statusText = g.open ? "Open now" : "Closed";
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.address)}`;
+
+      const servicesHtml = g.services
+        .map(
+          (s) =>
+            `<li class="service-item"><span>${s.name}</span><span class="service-price">${s.price}</span></li>`
+        )
+        .join("");
+
+      const hoursHtml = g.hours
+        .map(([day, time]) => `<tr><td>${day}</td><td>${time}</td></tr>`)
+        .join("");
+
+      contentEl.innerHTML = `
+        <div class="garage-header">
+          <h1>${g.name}</h1>
+          <span class="status-pill ${statusClass}">${statusText}</span>
+        </div>
+        <p class="rating-line">★ ${g.rating.toFixed(1)} (${g.reviews} reviews)</p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <strong>Address</strong>
+            <p>${g.address}</p>
+            <a class="link" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open in Maps →</a>
+          </div>
+          <div class="info-item">
+            <strong>Contact Number</strong>
+            <a class="link" href="tel:${g.phone.replace(/\s+/g, "")}">${g.phone}</a>
+          </div>
+        </div>
+
+        <section class="section">
+          <h2>Available Services</h2>
+          <ul class="services-list">${servicesHtml}</ul>
+        </section>
+
+        <section class="section">
+          <h2>Working Hours</h2>
+          <table class="hours-table">${hoursHtml}</table>
+        </section>
+      `;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialId = params.get("id");
+    if (initialId && garages.some((g) => g.id === initialId)) {
+      selectEl.value = initialId;
+    }
+
+    selectEl.addEventListener("change", () => renderGarage(selectEl.value));
+    renderGarage(selectEl.value);
+  </script>
+</body>
+</html>
